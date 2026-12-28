@@ -1,0 +1,46 @@
+diff --git a/libraries/SITL/SIM_Motor.cpp b/libraries/SITL/SIM_Motor.cpp
+index 240460d..325aec4 100644
+--- a/libraries/SITL/SIM_Motor.cpp
++++ b/libraries/SITL/SIM_Motor.cpp
+@@ -18,6 +18,7 @@
+ 
+ #include "SIM_Motor.h"
+ #include <AP_Motors/AP_Motors.h>
++#include <stdlib.h>
+ 
+ using namespace SITL;
+ 
+@@ -72,6 +73,18 @@ void Motor::calculate_forces(const struct sitl_input &input,
+     last_calc_us = now_us;
+     last_command = command;
+ 
++    // motor lag and signal delay from the environment, in seconds: RIG_TAU, RIG_DELAY.
++    // Without RIG_TAU nothing changes. SITL physics runs at 1200 Hz.
++    static const float lag_tau = getenv("RIG_TAU") ? atof(getenv("RIG_TAU")) : 0;
++    static const int lag_delay = getenv("RIG_DELAY") ? int(atof(getenv("RIG_DELAY")) * 1200 + 0.5) : 0;
++    if (lag_tau > 0) {
++        lag_buf[lag_idx % 32] = command;
++        const float delayed = lag_buf[(lag_idx - MIN(lag_delay, 31)) % 32];
++        lag_idx++;
++        lag_out += (delayed - lag_out) * (1.0 / 1200) / (lag_tau + 1.0 / 1200);
++        command = lag_out;
++    }
++
+     // velocity of motor through air
+     Vector3f motor_vel = velocity_air_bf;
+ 
+diff --git a/libraries/SITL/SIM_Motor.h b/libraries/SITL/SIM_Motor.h
+index 5722a82..cb19cbf 100644
+--- a/libraries/SITL/SIM_Motor.h
++++ b/libraries/SITL/SIM_Motor.h
+@@ -164,6 +164,10 @@ private:
+     float diagonal_size;
+ 
+     float last_command;
++    // motor lag and signal delay (RIG_TAU, RIG_DELAY)
++    float lag_buf[32] {};
++    uint32_t lag_idx = 0;
++    float lag_out = 0;
+     uint64_t last_calc_us;
+ 
+     Vector3f position;

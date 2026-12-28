@@ -1,0 +1,6 @@
+pymavlink
+numpy
+scipy
+numba
+pyserial
+matplotlib

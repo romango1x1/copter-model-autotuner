@@ -1,0 +1,13 @@
+__pycache__/
+backups/
+autotune_*/
+*.param
+*.BIN
+*.bin
+pid_table.json
+autotune_result.json
+benchmark.json
+benchmark.png
+assist_table.json
+log_*.txt
+sim/run_*/

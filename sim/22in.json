@@ -1,0 +1,29 @@
+{
+ "mass": 6.5,
+ "diagonal_size": 0.95,
+ "refSpd": 15.0,
+ "refAngle": 35.0,
+ "refVoltage": 24.4,
+ "refCurrent": 97.5,
+ "refAlt": 100,
+ "refTempC": 25,
+ "refBatRes": 0.01,
+ "maxVoltage": 25.2,
+ "battCapacityAh": 0,
+ "propExpo": 0.7,
+ "refRotRate": 150,
+ "hoverThrOut": 0.4,
+ "pwmMin": 1000,
+ "pwmMax": 2000,
+ "spin_min": 0.15,
+ "spin_max": 0.95,
+ "slew_max": 0,
+ "disc_area": 0.9809879735039998,
+ "mdrag_coef": 0.1,
+ "num_motors": 4,
+ "moment_inertia": [
+  0.4766328125,
+  0.4766328125,
+  0.953265625
+ ]
+}

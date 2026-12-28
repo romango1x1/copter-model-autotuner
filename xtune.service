@@ -1,0 +1,22 @@
+# Autostart of the assistant on a Raspberry Pi. Fix User, the paths and (for option B) the address, then:
+#   sudo cp xtune.service /etc/systemd/system/ && sudo systemctl enable --now xtune
+#   journalctl -u xtune -f        to see what it prints
+[Unit]
+Description=ArduCopter PID autotune assistant
+StartLimitIntervalSec=0
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/tuner
+Environment=PYTHONUNBUFFERED=1
+# A) separate autopilot on a wire:
+ExecStart=/home/pi/tuner/bin/python autotune.py --connect /dev/serial0 --baud 921600 --assist
+# B) the Pi is the autopilot itself: replace the line above with
+# ExecStart=/home/pi/tuner/bin/python autotune.py --connect tcp:127.0.0.1:5760 --assist
+Nice=19
+# after every tuning or a lost link the script exits and is started again here
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
