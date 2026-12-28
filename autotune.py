@@ -2266,6 +2266,7 @@ def report_benchmark(results, configs, cond, args):
 
 
 def main():
+    sys.stdout.reconfigure(errors="replace", line_buffering=True)  # Git Bash on Windows
     ap = argparse.ArgumentParser(
         description="Model-based autotuner for ArduCopter: rate PID + angle P + acceleration, roll/pitch/yaw",
         epilog="Order for the payload mode: --setup-sitl -> tuning (--condition) -> --benchmark -> "
