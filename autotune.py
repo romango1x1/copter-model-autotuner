@@ -1485,7 +1485,9 @@ def tuning_switch(mav):
 
 def vibration(mav):
     m = ask(mav, mavutil.mavlink.MAVLINK_MSG_ID_VIBRATION, "VIBRATION")
-    return max(m.vibration_x, m.vibration_y, m.vibration_z) if m else 0.0
+    if not m:
+        raise RuntimeError("The autopilot did not report vibration")
+    return max(m.vibration_x, m.vibration_y, m.vibration_z)
 
 
 def check_ready(mav):
@@ -1882,7 +1884,7 @@ def serve(mav, args, pool):
         for x, v in orig.items():
             print(f"   {x}: {fmt_axis(v)}")
         backup(mav, orig)
-        vibe = vibration(mav)
+        vibe = patient(vibration, mav)
         if vibe > VIBE_WARN:
             print(f"! Vibrations {vibe:.0f} m/s², should be below {VIBE_WARN:.0f}: check the propellers and the notch filter")
         try:
